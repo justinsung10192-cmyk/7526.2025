@@ -3,7 +3,8 @@ package frc.robot;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import edu.wpi.first.wpilibj2.command.button.CommandPS5Controller;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.Constants.Drive;
 import frc.robot.Constants.Elevator;
 import frc.robot.Constants.OI;
@@ -15,20 +16,20 @@ import frc.robot.subsystems.PlacerSubsystem;
 
 /**
  * 按鍵表
- * 駕駛 Xbox(0)：左搖桿平移、右搖桿 X 旋轉、LB 慢速、Y 歸零 heading、
- *               B 切換 field/robot-relative、X（按住）煞車姿態
- * 操作員 Xbox(1)：A 電梯 stow、B L2、X L3、Y L4、POV 上 L1、
- *               LT（按住）取管：電梯 stow + 角度取管 + 推送吸入、
- *               RT（按住）放置：角度放置 + 推送推出、
- *               RB/LB（按住）手動電梯升/降、POV 左/右（按住）手動角度降/升
+ * 駕駛 PS5(0)：左搖桿平移、右搖桿 X 旋轉、L1 慢速、△ 歸零 heading、
+ *               ○ 切換 field/robot-relative、□（按住）煞車姿態
+ * 操作員 PS5(1)：✕ 電梯 stow、○ L2、□ L3、△ L4、POV 上 L1、
+ *               L2（按住）取管：電梯 stow + 角度取管 + 推送吸入、
+ *               R2（按住）放置：角度放置 + 推送推出、
+ *               R1/L1（按住）手動電梯升/降、POV 左/右（按住）手動角度降/升
  */
 public class RobotContainer {
   private final DriveSubsystem m_drive = new DriveSubsystem();
   private final ElevatorSubsystem m_elevator = new ElevatorSubsystem();
   private final PlacerSubsystem m_placer = new PlacerSubsystem();
 
-  private final CommandXboxController m_driver = new CommandXboxController(OI.kDriverPort);
-  private final CommandXboxController m_operator = new CommandXboxController(OI.kOperatorPort);
+  private final CommandPS5Controller m_driver = new CommandPS5Controller(OI.kDriverPort);
+  private final CommandPS5Controller m_operator = new CommandPS5Controller(OI.kOperatorPort);
 
   public RobotContainer() {
     configureBindings();
@@ -38,7 +39,7 @@ public class RobotContainer {
     m_drive.setDefaultCommand(
         Commands.run(
             () -> {
-              double slow = m_driver.leftBumper().getAsBoolean() ? OI.kSlowFactor : 1.0;
+              double slow = m_driver.L1().getAsBoolean() ? OI.kSlowFactor : 1.0;
               double vx =
                   -square(MathUtil.applyDeadband(m_driver.getLeftY(), OI.kDeadband))
                       * Drive.kMaxSpeedMps
@@ -55,22 +56,21 @@ public class RobotContainer {
             },
             m_drive));
 
-    m_driver.y().onTrue(Commands.runOnce(m_drive::zeroHeading, m_drive));
-    m_driver.b().onTrue(Commands.runOnce(m_drive::toggleFieldRelative, m_drive));
+    m_driver.triangle().onTrue(Commands.runOnce(m_drive::zeroHeading, m_drive));
+    m_driver.circle().onTrue(Commands.runOnce(m_drive::toggleFieldRelative, m_drive));
     m_driver
-        .x()
+        .square()
         .whileTrue(Commands.runEnd(m_drive::brakeStance, m_drive::stop, m_drive));
 
     // 電梯預設高度
-    m_operator.a().onTrue(elevatorGoal(Elevator.kStowHeight));
-    m_operator.b().onTrue(elevatorGoal(Elevator.kL2Height));
-    m_operator.x().onTrue(elevatorGoal(Elevator.kL3Height));
-    m_operator.y().onTrue(elevatorGoal(Elevator.kL4Height));
+    m_operator.cross().onTrue(elevatorGoal(Elevator.kStowHeight));
+    m_operator.circle().onTrue(elevatorGoal(Elevator.kL2Height));
+    m_operator.square().onTrue(elevatorGoal(Elevator.kL3Height));
+    m_operator.triangle().onTrue(elevatorGoal(Elevator.kL4Height));
     m_operator.povUp().onTrue(elevatorGoal(Elevator.kL1Height));
 
     // 取管：降電梯 + 角度到取管位 + 推送吸入，放開停推送
-    m_operator
-        .leftTrigger(0.3)
+    new Trigger(() -> m_operator.getL2Axis() > 0.3)
         .whileTrue(
             Commands.runEnd(
                 () -> {
@@ -83,8 +83,7 @@ public class RobotContainer {
                 m_placer));
 
     // 放置：角度到放置位 + 推送推出，放開停推送
-    m_operator
-        .rightTrigger(0.3)
+    new Trigger(() -> m_operator.getR2Axis() > 0.3)
         .whileTrue(
             Commands.runEnd(
                 () -> {
@@ -96,14 +95,14 @@ public class RobotContainer {
 
     // 手動電梯升/降，放開保持目前高度
     m_operator
-        .rightBumper()
+        .R1()
         .whileTrue(
             Commands.runEnd(
                 () -> m_elevator.setManual(Elevator.kManualOutput),
                 m_elevator::holdCurrent,
                 m_elevator));
     m_operator
-        .leftBumper()
+        .L1()
         .whileTrue(
             Commands.runEnd(
                 () -> m_elevator.setManual(-Elevator.kManualOutput),
