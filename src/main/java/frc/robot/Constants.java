@@ -113,4 +113,32 @@ public final class Constants {
     public static final double kPivotManualOutput = 0.25;
     public static final int kCurrentLimitAmps = 30;
   }
+
+  public static final class Vision {
+    public static final String kTableName = "limelight"; // TODO 校準：Limelight 名稱
+    /** 2025 珊瑚站 AprilTag ID（官方手冊）：紅 1、2，藍 12、13。 */
+    public static final int[] kCoralStationTagIds = {1, 2, 12, 13};
+
+    // 相機安裝 TODO 校準：量測相機離地高度與俯角（朝上為正）
+    public static final double kCameraHeightMeters = 0.60;
+    public static final double kCameraPitchDeg = 20.0;
+    // 珊瑚站標籤：面板底 1.35m，標籤中心約 1.485m（官方場地尺寸）
+    public static final double kTagCenterHeightMeters = 1.485;
+
+    // 對準目標與增益 TODO 校準
+    public static final double kTargetDistanceMeters = 0.9; // 停在標籤前距離
+    public static final double kDistanceToleranceMeters = 0.05;
+    public static final double kTxToleranceDeg = 1.0;
+    public static final double kYawToleranceDeg = 3.0;
+    public static final double kTargetYawDeg = 0.0; // 正對標籤時的 targetpose yaw
+    public static final double kDistanceKp = 1.2; // (m/s)/m
+    public static final double kTxKp = 0.03; // (m/s)/deg
+    public static final double kYawKp = 0.02; // (rad/s)/deg
+    public static final double kAlignMaxSpeedMps = 1.2;
+    public static final double kAlignMaxAngularRadPerSec = 1.5;
+    // 方向正負號：實機若反向移動，改成 -1 TODO 校準
+    public static final double kForwardSign = 1.0;
+    public static final double kStrafeSign = -1.0;
+    public static final double kRotateSign = -1.0;
+  }
 }

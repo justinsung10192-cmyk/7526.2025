@@ -9,14 +9,16 @@ import frc.robot.Constants.Drive;
 import frc.robot.Constants.Elevator;
 import frc.robot.Constants.OI;
 import frc.robot.Constants.Placer;
+import frc.robot.commands.AlignToCoralStation;
 import frc.robot.commands.Autos;
 import frc.robot.subsystems.DriveSubsystem;
 import frc.robot.subsystems.ElevatorSubsystem;
 import frc.robot.subsystems.PlacerSubsystem;
+import frc.robot.subsystems.VisionSubsystem;
 
 /**
  * 按鍵表
- * 駕駛 PS5(0)：左搖桿平移、右搖桿 X 旋轉、L1 慢速、△ 歸零 heading、
+ * 駕駛 PS5(0)：左搖桿平移、右搖桿 X 旋轉、L1 慢速、L2（按住）視覺對準珊瑚站、△ 歸零 heading、
  *               ○ 切換 field/robot-relative、□（按住）煞車姿態
  * 操作員 PS5(1)：✕ 電梯 stow、○ L2、□ L3、△ L4、POV 上 L1、
  *               L2（按住）取管：電梯 stow + 角度取管 + 推送吸入、
@@ -27,6 +29,7 @@ public class RobotContainer {
   private final DriveSubsystem m_drive = new DriveSubsystem();
   private final ElevatorSubsystem m_elevator = new ElevatorSubsystem();
   private final PlacerSubsystem m_placer = new PlacerSubsystem();
+  private final VisionSubsystem m_vision = new VisionSubsystem();
 
   private final CommandPS5Controller m_driver = new CommandPS5Controller(OI.kDriverPort);
   private final CommandPS5Controller m_operator = new CommandPS5Controller(OI.kOperatorPort);
@@ -55,6 +58,10 @@ public class RobotContainer {
               m_drive.drive(vx, vy, omega);
             },
             m_drive));
+
+    // L2 按住：視覺對準珊瑚站（覆蓋手動駕駛），放開回手動
+    new Trigger(() -> m_driver.getL2Axis() > 0.3)
+        .whileTrue(new AlignToCoralStation(m_drive, m_vision));
 
     m_driver.triangle().onTrue(Commands.runOnce(m_drive::zeroHeading, m_drive));
     m_driver.circle().onTrue(Commands.runOnce(m_drive::toggleFieldRelative, m_drive));

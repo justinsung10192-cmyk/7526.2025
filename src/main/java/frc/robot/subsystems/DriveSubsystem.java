@@ -60,6 +60,14 @@ public class DriveSubsystem extends SubsystemBase {
     setModuleStates(states);
   }
 
+  /** Robot-relative 駕駛（視覺對準/民眾模式用，不受 field-relative 切換影響）。 */
+  public void driveRobotRelative(double vx, double vy, double omega) {
+    ChassisSpeeds speeds = ChassisSpeeds.discretize(new ChassisSpeeds(vx, vy, omega), 0.02);
+    SwerveModuleState[] states = m_kinematics.toSwerveModuleStates(speeds);
+    SwerveDriveKinematics.desaturateWheelSpeeds(states, Drive.kMaxSpeedMps);
+    setModuleStates(states);
+  }
+
   public void setModuleStates(SwerveModuleState[] states) {
     for (int i = 0; i < m_modules.length; i++) {
       m_modules[i].setDesiredState(states[i]);
