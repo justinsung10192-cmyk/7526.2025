@@ -141,4 +141,43 @@ public final class Constants {
     public static final double kStrafeSign = -1.0;
     public static final double kRotateSign = -1.0;
   }
+
+  /** 民眾體驗模式（public-experience 分支）參數。 */
+  public static final class Public {
+    public static final int kPublicPort = 0; // 民眾 PS5
+    public static final int kHostPort = 1; // 關主 PS5
+    // 速度上限（robot-relative）：民眾更慢 TODO 校準
+    public static final double kPublicMaxSpeedMps = 1.0;
+    public static final double kHostMaxSpeedMps = 1.8;
+    public static final double kPublicMaxAngularRadPerSec = 1.2;
+    public static final double kHostMaxAngularRadPerSec = 2.0;
+    public static final double kPublicAlignMaxSpeedMps = 0.7;
+    public static final double kHostAlignMaxSpeedMps = 1.0;
+    // 推送出力限幅 TODO 校準
+    public static final double kPushIntakeOutput = -0.40;
+    public static final double kPushScoreOutput = 0.50;
+    // 電梯階梯：stow → L1 → L2 → L3 → L4
+    public static final double[] kLevelHeightsMeters = {
+      Elevator.kStowHeight, Elevator.kL1Height, Elevator.kL2Height,
+      Elevator.kL3Height, Elevator.kL4Height
+    };
+    // 放管器角度依電梯高度自動判定：高度(m) → 角度(度) 對照表，線性插值 TODO 校準
+    public static final double[] kAngleTableHeightsMeters = {0.0, 0.25, 0.55, 0.95, 1.45};
+    public static final double[] kAngleTableDeg = {10.0, 20.0, 35.0, 45.0, 55.0};
+
+    public static double angleForHeight(double heightMeters) {
+      double[] h = kAngleTableHeightsMeters;
+      double[] a = kAngleTableDeg;
+      if (heightMeters <= h[0]) {
+        return a[0];
+      }
+      for (int i = 1; i < h.length; i++) {
+        if (heightMeters <= h[i]) {
+          double t = (heightMeters - h[i - 1]) / (h[i] - h[i - 1]);
+          return a[i - 1] + t * (a[i] - a[i - 1]);
+        }
+      }
+      return a[a.length - 1];
+    }
+  }
 }
