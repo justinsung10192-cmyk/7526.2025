@@ -35,9 +35,12 @@ public class RobotContainer {
   private final CommandPS5Controller m_host = new CommandPS5Controller(Public.kHostPort);
 
   private final AlignToCoralStation m_alignPublic =
-      new AlignToCoralStation(m_drive, m_vision, Public.kPublicAlignMaxSpeedMps);
+      new AlignToCoralStation(
+          m_drive, m_vision, Public.kPublicAlignMaxSpeedMps,
+          Public.kPublicAlignMaxAngularRadPerSec);
   private final AlignToCoralStation m_alignHost =
-      new AlignToCoralStation(m_drive, m_vision, Public.kHostAlignMaxSpeedMps);
+      new AlignToCoralStation(
+          m_drive, m_vision, Public.kHostAlignMaxSpeedMps, Public.kHostAlignMaxAngularRadPerSec);
 
   private boolean m_publicPaused = false;
   private int m_levelIndex = 0; // 0=stow, 1=L1, 2=L2, 3=L3, 4=L4
@@ -99,6 +102,10 @@ public class RobotContainer {
     } else {
       // 手動駕駛（robot-relative、低速上限）
       double maxSpeed = isHost ? Public.kHostMaxSpeedMps : Public.kPublicMaxSpeedMps;
+      // 電梯高（L3 以上）時民眾降速，關主不受限
+      if (!isHost && m_levelIndex >= Public.kHighElevatorLevelIndex) {
+        maxSpeed *= Public.kHighElevatorSpeedScale;
+      }
       double maxAngular =
           isHost ? Public.kHostMaxAngularRadPerSec : Public.kPublicMaxAngularRadPerSec;
       double vx = 0.0;
@@ -109,7 +116,14 @@ public class RobotContainer {
         vy = -square(MathUtil.applyDeadband(active.getLeftX(), OI.kDeadband)) * maxSpeed;
         omega = -square(MathUtil.applyDeadband(active.getRightX(), OI.kDeadband)) * maxAngular;
       }
+      // 向量總量限制：斜推合速度不超過上限
+      double speed = Math.hypot(vx, vy);
+      if (speed > maxSpeed) {
+        vx *= maxSpeed / speed;
+        vy *= maxSpeed / speed;
+      }
       m_drive.driveRobotRelative(vx, vy, omega);
+      SmartDashboard.putNumber("Public/SpeedLimitMps", maxSpeed);
 
       // R2：放置管子；沒按扳機就停推送
       if (active != null && active.getR2Axis() > 0.3) {

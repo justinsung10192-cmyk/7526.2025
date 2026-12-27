@@ -153,6 +153,12 @@ public final class Constants {
     public static final double kHostMaxAngularRadPerSec = 2.0;
     public static final double kPublicAlignMaxSpeedMps = 0.7;
     public static final double kHostAlignMaxSpeedMps = 1.0;
+    // L2 對準旋轉上限：民眾比手動更慢 TODO 校準
+    public static final double kPublicAlignMaxAngularRadPerSec = 0.8;
+    public static final double kHostAlignMaxAngularRadPerSec = 1.2;
+    // 電梯升到此階（含）以上，民眾速度上限乘上此比例（重心高降速，關主不受限）
+    public static final int kHighElevatorLevelIndex = 3; // L3
+    public static final double kHighElevatorSpeedScale = 0.5;
     // 推送出力限幅 TODO 校準
     public static final double kPushIntakeOutput = -0.40;
     public static final double kPushScoreOutput = 0.50;

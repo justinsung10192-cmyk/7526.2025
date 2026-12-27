@@ -16,16 +16,19 @@ public class AlignToCoralStation extends Command {
   private final DriveSubsystem m_drive;
   private final VisionSubsystem m_vision;
   private final double m_maxSpeedMps;
+  private final double m_maxAngularRadPerSec;
   private boolean m_aligned = false;
 
   public AlignToCoralStation(DriveSubsystem drive, VisionSubsystem vision) {
-    this(drive, vision, Vision.kAlignMaxSpeedMps);
+    this(drive, vision, Vision.kAlignMaxSpeedMps, Vision.kAlignMaxAngularRadPerSec);
   }
 
-  public AlignToCoralStation(DriveSubsystem drive, VisionSubsystem vision, double maxSpeedMps) {
+  public AlignToCoralStation(
+      DriveSubsystem drive, VisionSubsystem vision, double maxSpeedMps, double maxAngularRadPerSec) {
     m_drive = drive;
     m_vision = vision;
     m_maxSpeedMps = maxSpeedMps;
+    m_maxAngularRadPerSec = maxAngularRadPerSec;
     addRequirements(drive);
   }
 
@@ -73,9 +76,16 @@ public class AlignToCoralStation extends Command {
       if (!yawOk) {
         omega = MathUtil.clamp(
             Vision.kRotateSign * Vision.kYawKp * yawError,
-            -Vision.kAlignMaxAngularRadPerSec,
-            Vision.kAlignMaxAngularRadPerSec);
+            -m_maxAngularRadPerSec,
+            m_maxAngularRadPerSec);
       }
+    }
+
+    // 向量總量限制：斜向合速度不超過上限（不是前後/橫向各自 clamp）
+    double speed = Math.hypot(vx, vy);
+    if (speed > m_maxSpeedMps) {
+      vx *= m_maxSpeedMps / speed;
+      vy *= m_maxSpeedMps / speed;
     }
 
     m_aligned = txOk && distanceOk && yawOk;
