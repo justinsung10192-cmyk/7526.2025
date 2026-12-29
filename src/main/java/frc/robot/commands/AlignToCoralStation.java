@@ -78,6 +78,13 @@ public class AlignToCoralStation extends Command {
       }
     }
 
+    // 向量總量限制：斜向合速度不超過上限（不是前後/橫向各自 clamp）
+    double speed = Math.hypot(vx, vy);
+    if (speed > m_maxSpeedMps) {
+      vx *= m_maxSpeedMps / speed;
+      vy *= m_maxSpeedMps / speed;
+    }
+
     m_aligned = txOk && distanceOk && yawOk;
     SmartDashboard.putBoolean("Vision/Aligned", m_aligned);
     m_drive.driveRobotRelative(vx, vy, omega);
