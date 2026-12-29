@@ -12,7 +12,30 @@ public final class Constants {
     public static final int kDriverPort = 0;
     public static final int kOperatorPort = 1;
     public static final double kDeadband = 0.08;
-    public static final double kSlowFactor = 0.35; // LB 慢速倍率
+    public static final double kSlowFactor = 0.35; // L1 慢速倍率
+    // 電梯階梯：方向鍵上/下升/降一階 stow → L1 → L2 → L3 → L4
+    public static final double[] kLevelHeightsMeters = {
+      Elevator.kStowHeight, Elevator.kL1Height, Elevator.kL2Height,
+      Elevator.kL3Height, Elevator.kL4Height
+    };
+    // 放管器角度依電梯高度自動判定：高度(m) → 角度(度) 對照表，線性插值 TODO 校準
+    public static final double[] kAngleTableHeightsMeters = {0.0, 0.25, 0.55, 0.95, 1.45};
+    public static final double[] kAngleTableDeg = {10.0, 20.0, 35.0, 45.0, 55.0};
+
+    public static double angleForHeight(double heightMeters) {
+      double[] h = kAngleTableHeightsMeters;
+      double[] a = kAngleTableDeg;
+      if (heightMeters <= h[0]) {
+        return a[0];
+      }
+      for (int i = 1; i < h.length; i++) {
+        if (heightMeters <= h[i]) {
+          double t = (heightMeters - h[i - 1]) / (h[i] - h[i - 1]);
+          return a[i - 1] + t * (a[i] - a[i - 1]);
+        }
+      }
+      return a[a.length - 1];
+    }
   }
 
   public static final class Drive {
