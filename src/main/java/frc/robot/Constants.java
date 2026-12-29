@@ -151,6 +151,9 @@ public final class Constants {
     public static final double kHostMaxSpeedMps = 1.8;
     public static final double kPublicMaxAngularRadPerSec = 1.2;
     public static final double kHostMaxAngularRadPerSec = 2.0;
+    // 民眾速度總管理：SmartDashboard "Public/SpeedScale" 一個 -1~1 總倍率
+    // 統一調整民眾所有最高速度（手動/對準/旋轉）；負值視為 0（停），預設 1.0
+    public static final double kPublicSpeedScaleDefault = 1.0;
     public static final double kPublicAlignMaxSpeedMps = 0.7;
     public static final double kHostAlignMaxSpeedMps = 1.0;
     // L2 對準旋轉上限：民眾比手動更慢 TODO 校準

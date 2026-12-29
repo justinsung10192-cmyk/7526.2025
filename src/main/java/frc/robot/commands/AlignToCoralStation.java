@@ -15,8 +15,8 @@ import frc.robot.subsystems.VisionSubsystem;
 public class AlignToCoralStation extends Command {
   private final DriveSubsystem m_drive;
   private final VisionSubsystem m_vision;
-  private final double m_maxSpeedMps;
-  private final double m_maxAngularRadPerSec;
+  private double m_maxSpeedMps;
+  private double m_maxAngularRadPerSec;
   private boolean m_aligned = false;
 
   public AlignToCoralStation(DriveSubsystem drive, VisionSubsystem vision) {
@@ -30,6 +30,12 @@ public class AlignToCoralStation extends Command {
     m_maxSpeedMps = maxSpeedMps;
     m_maxAngularRadPerSec = maxAngularRadPerSec;
     addRequirements(drive);
+  }
+
+  /** 即時調整對準速度上限（民眾速度總管理用）。 */
+  public void setLimits(double maxSpeedMps, double maxAngularRadPerSec) {
+    m_maxSpeedMps = Math.max(0.0, maxSpeedMps);
+    m_maxAngularRadPerSec = Math.max(0.0, maxAngularRadPerSec);
   }
 
   public boolean isAligned() {

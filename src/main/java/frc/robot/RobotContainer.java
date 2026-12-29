@@ -69,6 +69,17 @@ public class RobotContainer {
   }
 
   private void controlLoop() {
+    // 民眾速度總管理：-1~1 總倍率，負值視為 0（停），只影響民眾、不影響關主
+    double speedScale =
+        MathUtil.clamp(
+            SmartDashboard.getNumber("Public/SpeedScale", Public.kPublicSpeedScaleDefault),
+            0.0,
+            1.0);
+    m_alignPublic.setLimits(
+        Public.kPublicAlignMaxSpeedMps * speedScale,
+        Public.kPublicAlignMaxAngularRadPerSec * speedScale);
+    SmartDashboard.putNumber("Public/SpeedScaleEffective", speedScale);
+
     boolean hostActive = hasInput(m_host);
     boolean publicActive = !m_publicPaused && hasInput(m_public);
 
@@ -101,13 +112,16 @@ public class RobotContainer {
       (isHost ? m_alignHost : m_alignPublic).step();
     } else {
       // 手動駕駛（robot-relative、低速上限）
-      double maxSpeed = isHost ? Public.kHostMaxSpeedMps : Public.kPublicMaxSpeedMps;
+      double maxSpeed =
+          isHost ? Public.kHostMaxSpeedMps : Public.kPublicMaxSpeedMps * speedScale;
       // 電梯高（L3 以上）時民眾降速，關主不受限
       if (!isHost && m_levelIndex >= Public.kHighElevatorLevelIndex) {
         maxSpeed *= Public.kHighElevatorSpeedScale;
       }
       double maxAngular =
-          isHost ? Public.kHostMaxAngularRadPerSec : Public.kPublicMaxAngularRadPerSec;
+          isHost
+              ? Public.kHostMaxAngularRadPerSec
+              : Public.kPublicMaxAngularRadPerSec * speedScale;
       double vx = 0.0;
       double vy = 0.0;
       double omega = 0.0;
